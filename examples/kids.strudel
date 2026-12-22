@@ -1,0 +1,184 @@
+// Fan transcription of MGMT "Kids" (written by Andrew VanWyngarden and Ben Goldwasser),
+// shared as an example for Strudel4Live only. Not affiliated with or endorsed by MGMT;
+// the song belongs to its rights holders. Not covered by this repo's license.
+//
+// MGMT "Kids" (album version) - full song, 149 bars, A major, 123 BPM. Start Live from bar 1.
+//
+// Sources
+//   form + drums : Rob Ferrell Drum Studio transcription (robertferrell.com), repeats expanded
+//   chords       : Reverb Machine (F#m7 Dsus2 A E/G#), bridge per Tab4u + Hooktheory (IV V vi vii I)
+//   bass         : chords-and-tabs.net bass tab (octave riff, whole-note section, bridge climb, ending)
+//   hook rhythm  : pianoletternotes.blogspot.com (1 char = 1/16)
+//   APPROXIMATE  : clavi rhythm (tab spacing), bridge solo (composed 16th runs on the chords;
+//                  Reverb Machine only says "straight 16ths, scalar and arpeggio runs"),
+//                  bridge top-voice drum sound, fills in bars 97-116 simplified,
+//                  which sections the hook and clavi play in
+//
+// Form (bars)  1-24 intro | 25-40 verse 1 | 41-56 chorus x2 | 57-72 verse 2 / breakdown
+//              73-88 chorus x2 | 89-96 bridge | 97-116 A pedal + solo | 117-132 chorus x2
+//              133-149 outro + final hit
+// Parts -> channels: drums 1, bass 2, organ 3, lead 4, clavi 5, solo 6
+
+// ---------- dynamics + humanizing ----------
+// APPROXIMATE: set by ear for mixing practice, not sourced. They change only velocity and
+// timing, never pitches, rhythms or the form. Drums stay untouched: Sound On Sound says the
+// album's drums were mostly programmed, so they stay tight and even.
+// Section level per bar, following the form above (1 = full)
+const dyn = arrange(
+  [24, "0.88"],                                      // intro
+  [16, "0.92"],                                      // verse 1
+  [16, "1"],                                         // chorus x2
+  [16, "0.85"],                                      // verse 2 / breakdown
+  [16, "1"],                                         // chorus x2
+  [8,  "0.95"],                                      // bridge
+  [20, "0.9"],                                       // A pedal + solo
+  [16, "1"],                                         // chorus x2
+  [8,  "0.95"], [6, "<0.95 0.97 0.99 1.01 1.03 1.05>"], [3, "1.05"]  // outro: builds over the open hats
+)
+// Played (not programmed) parts: +-8% velocity, 0-10 ms late. Notes struck together share the delay.
+const human = (p) => p.mul(velocity(rand.range(0.92, 1.08))).late(rand.range(0, 0.005).segment(64))
+
+// ---------- building blocks ----------
+// 7 bars kick/snare + the fill (snare dotted-8th+16th on 2, kick-snare on 3, snare on 4)
+const groove8 = s("<[bd sd bd sd]!7 [bd@4 sd@3 sd bd@2 sd@2 sd@4]>")
+
+const oct  = note("[0 12]*4".add("<42 38 45 44>"))      // F# D A G# octave 8ths
+const octA = note("[0 12]*4".add("<42 38 45 45>"))      // turnaround: F# D A A
+const loopChords = note("<[54,57,61,64] [50,57,62,64] [52,57,61,64] [56,59,64,68]>")
+const turnChords = note("<[54,57,61,64] [50,57,62,64] [52,57,61,64] [52,57,61,64]>")
+const chordA = note("[45,57,61,64,69]")
+
+const hook = note(`<
+  [a4@4 b4@4 c#5@4 e5@4  f#5@4 g#5@2 f#5@4 e5@4 c#5@18  b4@16]
+  [a4@4 b4@4 c#5@4 e5@4  f#5@4 g#5@2 f#5@4 e5@4 c#5@18  b4@16]
+  [a4@4 b4@4 c#5@4 e5@4  f#5@4 g#5@2 f#5@4 e5@2 a4@2 c#5@18  b4@16]
+  [a4@4 b4@4 c#5@4 e5@4  f#5@4 g#5@2 f#5@4 e5@2 a4@2 c#5@18  d5@2 c#5@4 a4@4 b4@2 a4@2 g#4@2]
+>`.slow(4))
+
+const claviRiff = note(`<
+  [[f#4 f#4 a4 a4 f#4 f#4 f#4 a4] [b4 c#5 ~ a4 b4 a4 e5 c#5] [b4 a4 ~ ~ ~ ~ ~ ~] ~]
+  [[f#4 f#4 a4 a4 f#4 f#4 f#4 a4] [b4 c#5 ~ e5 c#5 b4 a4 b4] [a4 g#4 ~ ~ ~ ~ ~ ~] ~]
+>`.slow(4))
+
+// bridge drums: kick on every beat, snare 2+4, toms on 8ths; crash fill on bar 8
+const bridgeDrums = s(`<
+  [bd bd bd bd, ~ sd ~ sd, lt lt ~ lt lt lt ~ lt]!7
+  [bd@4 sd@3 sd bd@2 sd@2 sd@4, cr ~ ~ ~ cr ~ ~ ~]
+>`)
+
+// A pedal (20 bars): hats come in, snare rolls and fills, ends on a snare pickup
+const pedalDrums = s(`<
+  [bd sd bd sd, hh*8]!2
+  [bd@2 sd sd sd sd sd sd bd@4 sd@4]
+  [bd sd bd sd]
+  [bd@2 sd sd sd sd sd sd bd@4 sd@4, ~ ~ hh hh]
+  [bd sd bd sd, hh*8]
+  [bd sd bd sd, hh*8, ~ cr ~ ~]
+  [bd@4 sd@3 sd bd@2 sd@2 sd@4, hh hh ~ ~]
+  [bd@2 sd sd sd sd sd sd bd@4 [sd*4]@4]
+  [bd sd bd sd, cr hh*7]
+  [bd sd bd sd, hh*8]!2
+  [bd sd bd sd, cr cr cr cr]
+  [bd sd bd sd, cr hh*7]
+  [bd sd bd sd, hh*8]
+  [bd@4 sd@3 sd bd@2 sd@2 sd@4, hh*4]
+  [bd [sd sd] bd [sd bd], hh*8]!3
+  [~ ~ [~ sd] [sd sd sd sd]]
+>`)
+
+// outro: hats, fill, open hats on the beat, fill, final hit
+const outroDrums = s(`<
+  [bd sd bd sd, hh*8]!7
+  [bd@4 sd@3 sd bd@2 sd@2 sd@4, hh*8]
+  [bd sd bd sd, oh*4]!6
+  [bd sd bd sd, hh*8]
+  [bd@4 sd@3 sd bd@2 sd@2 sd@4, hh*8]
+  [[bd, cr] ~ ~ ~]
+>`)
+
+// ---------- drums ----------
+// Velocity per voice (APPROXIMATE, set by ear for the mix, not sourced): kick and snare lead,
+// hats and cymbals sit well under them. Before this every hit was 115, which sounded harsh.
+// Kit: Live's "Dry Session Kit" (GM pads: bd 36, sd 38, lt 41 floor tom, hh 42, oh 46, cr 49)
+// with Warmth/Drive/Para Comp/Master Comp macros up a little. Was "DMX Core Kit".
+// APPROXIMATE: no source names the drums on Kids. Sound On Sound only says the album's
+// drums were mostly programmed, and the mix has heavy saturation + compression.
+const drumVel = { bd: .85, sd: .8, lt: .65, cr: .55, oh: .45, hh: .4 }
+drums: arrange(
+  [24, groove8],                                     // intro (8-bar block x3)
+  [16, groove8],                                     // verse 1
+  [16, groove8],                                     // chorus x2
+  [4,  silence],                                     // breakdown: drums out
+  [8,  s("bd ~ ~ bd bd ~ ~ ~")],                     // kick on 1, 2&, 3
+  [4,  s("<[bd bd bd bd]!3 [bd@4 bd@3 bd bd@2 bd@2 sd@3 sd]>")],
+  [16, groove8],                                     // chorus x2
+  [8,  bridgeDrums],                                 // bridge
+  [20, pedalDrums],                                  // A pedal + solo
+  [16, groove8],                                     // chorus x2
+  [17, outroDrums]                                   // outro + final hit
+).withValue(v => ({ ...v, velocity: drumVel[v.s] ?? .7 }))
+
+// ---------- bass ----------
+bass: arrange(
+  [8,  silence],                                     // drums + keys only
+  [16, oct],                                         // full band
+  [16, oct],                                         // verse 1
+  [16, oct],                                         // chorus x2
+  [16, note("<42 38 45 44>")],                       // breakdown: whole notes
+  [12, oct], [4, octA],                              // chorus x2, turns to A
+  [8,  note("<[38*8] [40*8] [42*8] [44*8] [45*8] [47*8] [50*8] 56>")],  // bridge climb
+  [20, note("[45 57]*4")],                           // A pedal
+  [16, oct],                                         // chorus x2
+  [12, oct], [4, octA],                              // outro: riff x3, then F# D A A
+  [1,  note("45")]                                   // hold A
+).legato(.7).velocity("[1 .75]*4").mul(velocity(dyn))
+
+// ---------- organ ----------
+organ: arrange(
+  [24, loopChords], [16, loopChords], [16, loopChords], [16, loopChords],
+  [12, loopChords], [4, turnChords],
+  // D E F#m G#dim | A Bm D E/G#
+  [8,  note("<[50,57,62,66] [52,56,59,64] [54,57,61,66] [56,59,62,65] [57,61,64,69] [59,62,66,71] [57,62,66,69] [56,59,64,68]>")],
+  [20, chordA],
+  [16, loopChords],
+  [12, loopChords], [4, turnChords], [1, chordA]
+).legato(1).velocity(.7).mul(velocity(dyn)).apply(human)
+
+// ---------- lead: hook ----------
+const soloRuns = n(`<
+  [0 1 2 3 4 3 2 1 0 2 4 7 4 2 0 -1]
+  [0 2 4 7 9 7 4 2 0 1 2 3 4 5 6 7]
+>`)
+lead: arrange(
+  [16, hook], [8, hook],                             // intro: hook x1.5
+  [8,  hook], [8, silence],                          // verse 1: hook, then clavi alone
+  [16, hook],                                        // chorus x2
+  [16, silence],                                     // breakdown
+  [16, hook],                                        // chorus x2
+  [28, silence],                                     // bridge + A pedal: the solo part plays
+  [16, hook],                                        // chorus x2
+  [16, hook], [1, note("a4")]                        // outro
+).legato(.95).velocity(.9).mul(velocity(dyn)).apply(human)
+
+// ---------- clavi: verse riff, quieter behind the hook in choruses ----------
+clavi: arrange(
+  [24, silence],
+  [16, claviRiff],                                   // verse 1
+  [16, claviRiff.gain(.7)],                          // chorus x2
+  [4,  silence], [12, claviRiff],                    // breakdown
+  [16, claviRiff.gain(.7)],
+  [28, silence],                                     // bridge + solo
+  [16, claviRiff.gain(.7)],
+  [16, claviRiff.gain(.7)], [1, silence]
+).legato(.8).velocity(.8).mul(velocity("[1 .85]*4"))  // off-beat 8ths lighter
+  .mul(velocity(dyn)).apply(human)
+
+// ---------- solo: the bridge solo on its own synth (ch 6) ----------
+// Same notes as before (it used to be inside lead). Reverb Machine: a separate patch from the
+// hook, single saw through a resonant filter at ~2800 Hz, with delay and chorus.
+solo: arrange(
+  [88, silence],                                     // intro .. chorus x2
+  [8,  soloRuns.add(n("<3 4 5 6 0 1 3 4>")).scale("A4:major")],   // over the bridge chords
+  [20, soloRuns.add(n("<0 0 2 0 4 2 0 -1 0 0 2 0 4 2 0 -1 0 2 4 7>")).scale("A4:major")],
+  [33, silence]                                      // chorus x2 + outro
+).legato(.95).velocity(.9).mul(velocity(dyn)).apply(human)

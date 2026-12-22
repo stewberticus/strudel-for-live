@@ -1,0 +1,73 @@
+{
+  "name": "strudel4live",
+  "version": "0.2.0-alpha.1",
+  "description": "Strudel4Live: Strudel pattern code in Ableton Live. A Max for Live device that plays Strudel locked to Live's transport and renders songs to clips, plus an MCP server that turns Strudel into MIDI clips, .mid files and live MIDI.",
+  "author": "Alexander Stuart",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "bin": {
+    "strudel4live": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm test",
+    "test": "tsc && tsc -p m4l && node --test test/*.test.js",
+    "start": "node dist/index.js",
+    "build:m4l": "node m4l/scripts/build.mjs",
+    "package:m4l": "node m4l/scripts/build.mjs --package",
+    "install:m4l": "node m4l/scripts/build.mjs --install",
+    "dev:m4l": "node m4l/scripts/build.mjs --dev --install"
+  },
+  "keywords": [
+    "strudel",
+    "tidalcycles",
+    "midi",
+    "mcp",
+    "ableton",
+    "live-coding",
+    "max-for-live",
+    "strudel4live"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@strudel/core": "1.2.5",
+    "@strudel/mini": "1.2.5",
+    "@strudel/tonal": "1.2.5",
+    "@strudel/transpiler": "1.2.5",
+    "zod": "^4.0.0"
+  },
+  "optionalDependencies": {
+    "@julusian/midi": "^3.9.0"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-javascript": "^6.2.4",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.44.2",
+    "@types/node": "^24.0.0",
+    "acorn": "^8.19.0",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.25.12",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stewberticus/strudel-for-live.git"
+  },
+  "homepage": "https://github.com/stewberticus/strudel-for-live#readme",
+  "bugs": {
+    "url": "https://github.com/stewberticus/strudel-for-live/issues"
+  }
+}

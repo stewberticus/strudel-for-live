@@ -1,0 +1,48 @@
+/*
+  Afterimage · 16 bars · 108 BPM · D minor · 4/4
+  Original example for the MIDI device. Start on bar 1.
+  drums → Drum Rack (kick 36, snare 38, closed hat 42, open hat 46)
+  bass  → short, round synth
+  keys  → electric piano with a little delay
+  Use separate tracks so each instrument only gets its own part.
+*/
+
+const bassLevel = slider(.78, .1, 1)
+const keysLevel = slider(.6, .1, 1)
+
+const pocket = stack(
+  s("bd ~ ~ bd ~ ~ bd ~").velocity(.86),
+  s("~ sd ~ sd").velocity(.74),
+  s("hh*8").velocity(".32 .55")
+)
+
+const lift = stack(
+  s("<[bd ~ ~ bd ~ bd ~ ~] [bd ~ ~ ~ bd ~ bd ~]>").velocity(.89),
+  s("~ sd ~ sd").velocity(.8),
+  s("hh hh hh [hh hh] hh hh hh oh").velocity(".5 .33 .57 .38")
+)
+
+const lowA = note("<[d2@3 a2 ~ d3 c3 ~] [bb1@3 f2 ~ a2 f2 ~]>")
+const lowB = note(`<
+  [g1@2 ~ d2 g2 ~ a2 bb2]
+  [bb1@3 f2 ~ bb2 a2 ~]
+  [d2@2 ~ a2 d3 ~ c3 a2]
+  [c2@3 g2 ~ e2 g2 a2]
+>`)
+
+const glass = note(`<
+  [[f3,a3,c4,e4]@3 ~ ~ [a3,c4,e4]@2 ~]
+  [[f3,a3,c4,d4]@3 ~ ~ [a3,c4,d4]@2 ~]
+  [[f3,a3,c4,e4]@3 ~ ~ [a3,c4,g4]@2 ~]
+  [[f3,a3,c4,d4]@4 ~ e4 d4 ~]
+>`)
+const bloom = note(`<
+  [[f3,bb3,d4,a4]@2 ~ [bb3,d4,g4]]
+  [[a3,c4,d4,f4]@2 ~ [a3,d4,e4]]
+  [[a3,c4,e4,f4]@2 ~ [a3,c4,e4]]
+  [[g3,a3,d4,e4]@2 ~ [g3,c4,e4]]
+>`)
+
+drums: arrange([4, pocket], [8, lift], [4, pocket]).legato(.5)
+bass: arrange([4, lowA], [8, lowB], [4, lowA]).legato(.8).velocity(bassLevel)
+keys: arrange([4, glass], [8, bloom], [4, glass]).legato(.88).velocity(keysLevel)
